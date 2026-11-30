@@ -28,7 +28,7 @@ Discovery (`initialize` and `tools/list`) is public. Execution requires a scoped
 `tools:invoke` key, allowed tool IDs and quota; initial key setup uses wallet sign-in
 and a profile. Keep the key in private client settings, never in a prompt or tool argument.
 
-The endpoint supports legacy MCP through **2025-11-25** with SDK 1.30.0.
+The endpoint supports the legacy MCP **2025-11-25** protocol.
 It does not implement MCP 2026-07-28 or OAuth. The hosted endpoint version is 0.3.0;
 the independent local STDIO package below remains 0.2.0.
 
@@ -48,7 +48,7 @@ uncertain outcomes need reconciliation, not automatic retries.
 or download [agent-workflow.mjs](https://invokeport.com/downloads/agent-workflow.mjs).
 
 ```sh
-npm install @modelcontextprotocol/sdk@1.30.0
+npm install @modelcontextprotocol/sdk@1.32.2
 node agent-workflow.mjs
 # After configuring a private key allowing json-repair, json-schema and json-csv:
 node agent-workflow.mjs --run
@@ -164,4 +164,4 @@ Local fixture success does not establish adoption or mainnet settlement.
 
 Implementation follows the official [MCP server](https://ts.sdk.modelcontextprotocol.io/server)
 and [MCP client](https://ts.sdk.modelcontextprotocol.io/client) v1 documentation,
-using pinned SDK 1.30.0. No sampling capability or model API is configured.
+using pinned SDK 1.32.2. No sampling capability or model API is configured.
