@@ -23,7 +23,7 @@ jobs:
         run: |
           set -eu
           jq -e --arg tag "registry-v$(jq -r .version server.json)" --arg ref "$GITHUB_REF_NAME" \
-            '.name == "io.github.gerefull/invokeport" and .remotes[0].url == "https://invokeport.com/api/mcp" and $tag == $ref' server.json >/dev/null
+            '.name == "io.github.gerefull/invokeport" and .remotes[0].url == "https://invokeport.com/api/mcp" and ($tag == $ref or ($tag + "-release") == $ref)' server.json >/dev/null
           echo '{"tools":[{"name":"search_docs","description":"Find reference pages that match a documentation query.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}}]}' > catalog.json
           echo '{"openapi":"3.1.0","paths":{"/ping":{"get":{"responses":{"200":{"description":"OK"}}}}}}' > previous.json
           cp previous.json current.json
@@ -57,5 +57,12 @@ jobs:
           echo "0236fbded8db89b856ac1497158895350e29343e57d6106647ee30cd570af2e6  $RUNNER_TEMP/publisher.tgz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/publisher.tgz" -C "$RUNNER_TEMP" mcp-publisher
           "$RUNNER_TEMP/mcp-publisher" validate
+          curl --fail --silent --show-error --proto '=https' \
+            'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.gerefull%2Finvokeport/versions' -o "$RUNNER_TEMP/versions.json"
+          jq -e '(.servers | type == "array" and length > 0) and all(.servers[]; .server.name == "io.github.gerefull/invokeport" and (.server.version | type == "string")) and (.metadata.nextCursor == null)' "$RUNNER_TEMP/versions.json" >/dev/null
+          if jq -e --arg version "$(jq -r .version server.json)" 'any(.servers[]; .server.version == $version)' "$RUNNER_TEMP/versions.json" >/dev/null; then
+            echo 'This version already exists. Skipping publication.'
+            exit 0
+          fi
           "$RUNNER_TEMP/mcp-publisher" login github-oidc
           "$RUNNER_TEMP/mcp-publisher" publish
