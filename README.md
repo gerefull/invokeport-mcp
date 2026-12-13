@@ -4,6 +4,8 @@ Check a complete MCP tool catalog in the [browser](https://invokeport.com/tools/
 or in CI. Follow public MCP schema changes in [Radar](https://invokeport.com/radar).
 For JSON repair, structural validation, CSV conversion and static checks, use remote MCP or the local connector.
 
+[See our December 13 self-check](CATALOG.md) for all 11 tool definitions, a reproducible snapshot and the one open-object finding.
+
 ## Check schemas in GitHub Actions
 
 After checking out your repository, add a step that points to a complete JSON catalog.
