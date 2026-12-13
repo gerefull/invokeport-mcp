@@ -1,0 +1,16 @@
+name: InvokePort schema checks
+description: Lint a complete MCP tool catalog or compare two OpenAPI JSON files offline
+inputs:
+  file:
+    description: Relative JSON file in the checked-out workspace
+    required: true
+  baseline:
+    description: Previous OpenAPI JSON file. Omit for a tool catalog.
+    required: false
+  strict:
+    description: Also fail on warnings or review items
+    required: false
+    default: 'false'
+runs:
+  using: node24
+  main: index.mjs

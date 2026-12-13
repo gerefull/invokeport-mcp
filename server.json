@@ -2,24 +2,20 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.gerefull/invokeport",
   "title": "InvokePort",
-  "description": "Remote MCP: JSON repair, JSON Schema validation, JSON to TypeScript, CSV to JSON and JSON to CSV.",
-  "version": "0.3.0",
+  "description": "Check JSON, JSONL and CSV with scoped keys. Track public MCP schema changes with InvokePort Radar.",
+  "version": "0.6.0",
   "websiteUrl": "https://invokeport.com/agents",
-  "remotes": [
-    {
-      "type": "streamable-http",
-      "url": "https://invokeport.com/api/mcp",
-      "headers": [
-        {
-          "name": "Authorization",
-          "description": "Bearer <scoped tools:invoke key>. Required for execution; discovery is public.",
-          "isRequired": true,
-          "isSecret": true,
-          "format": "string"
-        }
-      ]
-    }
-  ],
+  "remotes": [{
+    "type": "streamable-http",
+    "url": "https://invokeport.com/api/mcp",
+    "headers": [{
+      "name": "Authorization",
+      "description": "Tool discovery, workflow lookup and Radar are public. Data tools require a scoped tools:invoke Bearer key.",
+      "isRequired": false,
+      "isSecret": true,
+      "format": "string"
+    }]
+  }],
   "packages": [
     {
       "registryType": "npm",

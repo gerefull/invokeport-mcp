@@ -1,8 +1,27 @@
-# InvokePort — data infrastructure for AI agents
+# InvokePort · MCP schema checks and data tools
 
-Connect once and let an agent call seven deterministic data tools through remote MCP:
-**JSON Schema validation, JSON to TypeScript, CSV to JSON, JSON repair and JSON to CSV**,
-plus OpenAPI security and webhook checks. No LLM calls or USDC payments are needed for these built-ins.
+Check a complete MCP tool catalog in the [browser](https://invokeport.com/tools/agent-readiness)
+or in CI. Follow public MCP schema changes in [Radar](https://invokeport.com/radar).
+For JSON repair, structural validation, CSV conversion and static checks, use remote MCP or the local connector.
+
+## Check schemas in GitHub Actions
+
+After checking out your repository, add a step that points to a complete JSON catalog.
+For OpenAPI comparison supply a second file as the baseline. Both checks run offline.
+
+```yaml
+- uses: gerefull/invokeport-mcp/schema-check@schema-check-v1.0.0
+  with:
+    file: contracts/tools.json
+    strict: 'true'
+- uses: gerefull/invokeport-mcp/schema-check@schema-check-v1.0.0
+  with:
+    baseline: contracts/previous.json
+    file: contracts/current.json
+```
+
+Use read-only repository permissions. Pin a reviewed commit SHA for reproducibility.
+See the [input limits and exit codes](https://github.com/gerefull/invokeport-mcp/tree/main/schema-check).
 
 ## Connect with remote MCP
 
@@ -24,19 +43,16 @@ Claude Code's private MCP configuration can expand a privately configured enviro
 ```
 
 [Client setup and key issuance](https://invokeport.com/agents).
-Discovery (`initialize` and `tools/list`) is public. Execution requires a scoped
+Discovery, `tools/list`, workflow lookup and Radar are public. Executing data tools requires a scoped
 `tools:invoke` key, allowed tool IDs and quota; initial key setup uses wallet sign-in
 and a profile. Keep the key in private client settings, never in a prompt or tool argument.
 
-The endpoint supports legacy MCP through **2025-11-25** with SDK 1.30.0.
-It does not implement MCP 2026-07-28 or OAuth. The hosted endpoint version is 0.3.0;
-the independent local STDIO package below remains 0.2.0.
+Check the [live server card](https://invokeport.com/.well-known/mcp/server-card.json)
+for the deployed version and tool list. Remote MCP supports both
+`server/discover` on MCP **2026-07-28** and the legacy `initialize` handshake.
+The published STDIO package below remains 0.2.0.
 
-Remote discovery returns seven direct tools:
-`invokeport_json_repair`, `invokeport_json_schema`, `invokeport_json_csv`,
-`invokeport_json_types`, `invokeport_csv_json`, `invokeport_openapi_security`,
-`invokeport_webhook_check`.
-Each takes `{input, attemptId}` with the actual input schema. A fresh non-secret
+Data tools take `{input, attemptId}` with the actual input schema. A fresh non-secret
 16–128 character attempt ID identifies each intended call. Quota, scope, revocation
 and the existing invocation journal apply. Reserved attempts cannot execute again;
 uncertain outcomes need reconciliation, not automatic retries.
@@ -68,7 +84,7 @@ with the client, tool and non-sensitive error details. Never paste keys or priva
 ## Optional local STDIO connector
 
 The npm connector exposes `search_capabilities`, `get_capability` and
-`invoke_capability` rather than seven direct tools. It uses the same seven
+`invoke_capability`. It uses seven
 first-party built-ins, policies and free execution API. It calls no LLM, uses
 no browser cookies, and does not access paid or deferred external integrations.
 
